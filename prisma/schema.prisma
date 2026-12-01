@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Order {
+  id               String      @id @default(cuid())
+  orderNumber       String      @unique
+  userGoogleId      String
+  userEmail         String
+  customerName      String
+  customerPhone     String
+  shippingAddress   String
+  shippingCity      String
+  shippingPostalCode String
+
+  subtotal          Float
+  total             Float
+  currency          String      @default("INR")
+
+  paymentMethod     String      @default("DUMMY")
+  paymentStatus     String      @default("PAID")
+  paymentReference  String?
+
+  orderStatus      String      @default("PROCESSING")
+
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  items             OrderItem[]
+
+  @@index([userGoogleId])
+  @@index([userEmail])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id              String   @id @default(cuid())
+  orderId          String
+  productId        String
+  productName      String
+  productImage     String?
+  price            Float
+  quantity          Int
+  lineTotal        Float
+
+  order            Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  category    String
+  family      String
+  occasions   String
+  notes       String
+  price       Float
+  rating      String   @default("5.0")
+  reviews     Int      @default(0)
+  badge       String?
+  image       String
+
+  stock       Int      @default(0)
+  isActive    Boolean  @default(true)
+  isBestSeller Boolean @default(false)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+  @@index([isActive])
+  @@index([isBestSeller])
+}
+
+model User {
+  id            String   @id @default(cuid())
+  name          String?
+  email         String   @unique
+  passwordHash  String?
+  googleId      String?  @unique
+  emailVerified DateTime?
+  image         String?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([createdAt])
+}
